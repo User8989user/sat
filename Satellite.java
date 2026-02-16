@@ -1,63 +1,56 @@
 abstract class Satellite {
     private String name;
-    private boolean isActive;
-    private double batteryLevel; // от 0.0 до 1.0 (0% до 100%)
+    protected SatelliteState state;
+    protected EnergySystem energy;
 
     public Satellite(String name, double batteryLevel) {
         this.name = name;
-        this.batteryLevel = batteryLevel;
-        this.isActive = false;
+        this.state = new SatelliteState();
+        this.energy = new EnergySystem(batteryLevel);
     }
 
-    // Метод включения спутника
+    // Включение спутника с проверкой заряда
     public boolean activate() {
-        if (batteryLevel > 0.2) {
-            isActive = true;
+        if (energy.getBatteryLevel() > 0.2) {
+            state.activate();
             return true;
         }
         return false;
     }
 
-    // Метод выключения спутника
+    // Выключение спутника
     public void deactivate() {
-        if (isActive) {
-            isActive = false;
-        }
+        state.deactivate();
     }
 
-    // Метод потребления энергии
+    // Потребление энергии с автоматической деактивацией при низком заряде
     protected void consumeBattery(double amount) {
-        batteryLevel -= amount;
-        if (batteryLevel < 0) {
-            batteryLevel = 0;
-        }
-        
-        // Если энергия критически низкая - выключаем спутник
-        if (batteryLevel < 0.2) {
-            deactivate();
+        energy.consume(amount);
+        if (energy.getBatteryLevel() < 0.2) {
+            state.deactivate();
         }
     }
 
-    // Абстрактный метод выполнения миссии (protected - доступен только наследникам)
+    // Абстрактный метод выполнения миссии
     protected abstract void performMission();
 
-    // Геттеры
+    // Геттеры делегируют вызовы композитным объектам
     public String getName() {
         return name;
     }
 
     public boolean isActive() {
-        return isActive;
+        return state.isActive();
     }
 
     public double getBatteryLevel() {
-        return batteryLevel;
+        return energy.getBatteryLevel();
     }
 
     @Override
     public String toString() {
-        String batteryPercent = String.format("%.0f", batteryLevel * 100);
+        String batteryPercent = String.format("%.0f", getBatteryLevel() * 100);
         return String.format("Satellite{name='%s', isActive=%s, batteryLevel=%s%%}",
-                name, isActive, batteryPercent);
+                name, isActive(), batteryPercent);
     }
 }
