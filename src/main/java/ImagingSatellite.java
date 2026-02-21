@@ -1,5 +1,5 @@
 class ImagingSatellite extends Satellite {
-    private double resolution; // Разрешение в м/пиксель
+    private double resolution;
     private int photosTaken;
 
     public ImagingSatellite(String name, double batteryLevel, double resolution) {
@@ -19,7 +19,7 @@ class ImagingSatellite extends Satellite {
     @Override
     protected void performMission() {
         if (isActive()) {
-            System.out.printf("%s: Съемка территории с разрешением %.1f м/пиксель%n", 
+            System.out.printf("%s: Съемка территории с разрешением %.1f м/пиксель%n",
                     getName(), resolution);
             takePhoto();
             consumeBattery(0.08);
@@ -37,8 +37,7 @@ class ImagingSatellite extends Satellite {
 
     @Override
     public String toString() {
-        String batteryPercent = String.format("%.0f", getBatteryLevel() * 100);
-        return String.format("ImagingSatellite{resolution=%.1f, photosTaken=%d, name='%s', isActive=%s, batteryLevel=%s%%}",
-                resolution, photosTaken, getName(), isActive(), batteryPercent);
+        return String.format("ImagingSatellite{photosTaken=%d, name='%s', state=%s, energy=%s}",
+                photosTaken, getName(), getState(), getEnergy());
     }
 }
